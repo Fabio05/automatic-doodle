@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>SINCRO V58.0 - 18 PLATAFORMAS REAL</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; font-family: monospace; }
+        #site-frame { width: 100%; height: 100vh; border: none; }
+        #sincro-v58 { position: fixed; top: 10px; right: 10px; z-index: 999999; }
+        #panel-full { background: rgba(0,0,0,0.95); border: 2px solid #333; padding: 15px; width: 280px; color: #00ff88; box-shadow: 0 0 40px #000; border-radius: 8px; }
+        select { width: 100%; background: #111; color: #00ff88; border: 1px solid #333; padding: 8px; font-size: 11px; margin-bottom: 10px; cursor: pointer; outline: none; border-radius: 4px; }
+        .min-box { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+        .min-item { font-size: 10px; padding: 2px 5px; border: 1px solid #222; border-radius: 3px; background: #050505; }
+    </style>
+</head>
+<body>
+
+    <iframe id="site-frame" src="about:blank"></iframe>
+
+    <div id="sincro-v58">
+        <div id="panel-full">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #222; padding-bottom:8px; margin-bottom:10px;">
+                <span style="font-size:9px; color:#444;">V58.0 - 18 LINKS CADASTRADOS</span>
+                <div style="display:flex; gap:10px;">
+                    <span id="btn-reload" style="cursor:pointer; color:#fff; font-size:10px;">[ 🔄 ]</span>
+                    <span id="btn-minimize" style="cursor:pointer; color:#00ff88; font-size:10px;">[ AMENIZAR ]</span>
+                </div>
+            </div>
+
+            <label style="font-size: 9px; color: #8B4513;">SELECIONAR PLATAFORMA:</label>
+            <select id="select-plataforma">
+                <option value="">-- ESCOLHA A PLATAFORMA --</option>
+                <option value="192bet">01 - 192BET</option>
+                <option value="zzwbet">02 - ZZWBET</option>
+                <option value="855lv">03 - 855LV</option>
+                <option value="alano0031">04 - ALANO 0031</option>
+                <option value="stslots">05 - ST SLOTS (KT)</option>
+                <option value="dvslots">06 - DV SLOTS</option>
+                <option value="okslots">07 - OK SLOTS</option>
+                <option value="br777">08 - BR777</option>
+                <option value="akjogo">09 - AK JOGO</option>
+                <option value="558722">10 - 558722 (BG777)</option>
+                <option value="alano3">11 - ALANO3 SLOTS</option>
+                <option value="brazilgame">12 - BRAZIL GAME</option>
+                <option value="lasvegas">13 - LAS VEGAS</option>
+                <option value="lucky">14 - LUCKY SLOTS</option>
+                <option value="luck2">15 - LUCK2 SLOTS</option>
+                <option value="riqueza">16 - RIQUEZA SLOTS</option>
+                <option value="br8">17 - BR8</option>
+                <option value="victory">18 - VICTORY TIGER</option>
+            </select>
+
+            <div id="console-real" style="height:45px; background:#050505; border:1px solid #111; font-size:9px; padding:5px; overflow:hidden; color:#00ccff; margin-bottom:10px;">
+                <div>> SISTEMA ONLINE...</div>
+            </div>
+
+            <div style="background:#0a0a0a; border:1px solid #1a0d04; padding:8px; margin-bottom:10px; border-radius:4px;">
+                <div style="font-size:9px; color:#8B4513; margin-bottom:4px; font-weight:bold;">MINUTOS PAGANTES (IMAGEM):</div>
+                <div id="minutos-pagantes" class="min-box"></div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; background:#000; border:1px solid #3d1f0a; border-radius:4px; margin-bottom:10px;">
+                <div id="led-marrom" style="width:16px; height:16px; border-radius:50%; background:#1a0d04;"></div>
+                <div style="font-size:10px; font-weight:bold; color:#8B4513;">GATILHO MARROM: <span id="txt-marrom">WAITING</span></div>
+            </div>
+
+            <button id="btn-main" style="width:100%; background:#00ff88; color:#000; border:none; padding:12px; cursor:pointer; font-weight:bold; border-radius:4px; text-transform:uppercase;">Conectar Engine Real</button>
+
+            <div id="clock-footer" style="margin-top:12px; padding-top:8px; border-top:1px solid #222; font-size:10px; color:#fff; text-align:center;">
+                <div id="f-dia-semana" style="color:#00ccff; font-weight:bold; margin-bottom:2px; text-transform:uppercase;">---</div>
+                <div style="display:flex; justify-content:space-around; align-items:center;">
+                    <span id="f-data">--/--/----</span>
+                    <span id="f-hora" style="font-weight:bold; color:#00ff88; font-size:12px;">00:00:00</span>
+                </div>
+            </div>
+        </div>
+        <div id="ponto-led" style="display:none; width:22px; height:22px; border-radius:50%; background:#00ff88; cursor:pointer; border:3px solid #fff; box-shadow:0 0 20px #00ff88; position:fixed; top:10px; right:10px;"></div>
+    </div>
+
+    <script>
+        let config = { ligado: false };
+        let plataformaAtual = "";
+
+        // BANCO DE DADOS MAPEADO DA IMAGEM E LINKS FORNECIDOS
+        const dbMapa = {
+            "192bet": { url: "https://192bet.io", mins: [4, 41, 0, 44, 17, 33, 4, 59] },
+            "zzwbet": { url: "https://zzwbet.com", mins: [5, 15, 35, 50] },
+            "855lv": { url: "http://855lv.cc", mins: [5, 15, 35, 50, 10, 25, 40, 55] },
+            "alano0031": { url: "https://alano0031.com", mins: [5, 15, 35, 50] },
+            "stslots": { url: "https://stslots.com", mins: [5, 22, 18, 44, 10, 33, 21, 58] },
+            "dvslots": { url: "https://dvslots.com", mins: [5, 52, 18, 44, 10, 33, 21, 59] },
+            "okslots": { url: "https://ok-slots.com", mins: [24, 16, 18, 44, 5, 33, 8, 52] },
+            "br777": { url: "https://br77715.cc", mins: [22, 18, 2, 38, 42, 0, 22, 51] },
+            "akjogo": { url: "https://akjogo.com", mins: [5, 22, 18, 44, 10, 33, 21, 58] },
+            "558722": { url: "https://558722.com", mins: [5, 22, 19, 44, 5, 30, 22, 58] },
+            "alano3": { url: "https://alano3slost.com", mins: [6, 59, 52, 12, 33, 33, 28, 56] },
+            "brazilgame": { url: "https://brazilgame.org", mins: [2, 26, 18, 28, 4, 37, 4, 56] },
+            "lasvegas": { url: "https://855lv.cc", mins: [5, 18, 44, 48, 5, 33, 36, 59] },
+            "lucky": { url: "https://855lv.cc", mins: [5, 4, 32, 34, 3, 7, 21, 53] },
+            "luck2": { url: "https://855lv.cc", mins: [6, 7, 16, 42, 49, 43, 10, 51] },
+            "riqueza": { url: "https://855lv.cc", mins: [13, 13, 24, 4, 32, 28, 36, 59] },
+            "br8": { url: "https://855lv.cc", mins: [9, 16, 32, 18, 33, 33, 32, 58] },
+            "victory": { url: "https://855lv.cc", mins: [2, 14, 18, 26, 33, 51, 16, 58] }
+        };
+
+        document.getElementById('select-plataforma').onchange = function() {
+            const id = this.value;
+            if (!id) return;
+            plataformaAtual = id;
+            document.getElementById('site-frame').src = dbMapa[id].url;
+            logReal("Plataforma Sincronizada: " + id.toUpperCase());
+            mostrarMinutosPagantes();
+        };
+
+        function mostrarMinutosPagantes() {
+            const area = document.getElementById('minutos-pagantes');
+            area.innerHTML = "";
+            if (!plataformaAtual) return;
+            const minutos = dbMapa[plataformaAtual].mins;
+            const minAtual = new Date().getMinutes();
+            [...new Set(minutos)].sort((a,b) => a-b).forEach(m => {
+                const span = document.createElement('div');
+                span.className = "min-item";
+                span.innerText = m < 10 ? `0${m}` : m;
+                if(m === minAtual) {
+                    span.style.color = "#ff3333";
+                    span.style.borderColor = "#ff3333";
+                    span.style.fontWeight = "bold";
+                    span.style.boxShadow = "0 0 5px #ff3333";
+                }
+                area.appendChild(span);
+            });
+        }
+
+        async function engineStart() {
+            const ledM = document.getElementById('led-marrom');
+            const txtM = document.getElementById('txt-marrom');
+            while(config.ligado) {
+                const min = new Date().getMinutes();
+                if(plataformaAtual && dbMapa[plataformaAtual].mins.includes(min)) {
+                    ledM.style.background = "#D2691E";
+                    ledM.style.boxShadow = "0 0 15px #D2691E";
+                    txtM.innerText = "ACTIVE";
+                } else {
+                    ledM.style.background = "#1a0d04";
+                    ledM.style.boxShadow = "none";
+                    txtM.innerText = "WAITING";
+                }
+                await new Promise(r => setTimeout(r, 1000));
+            }
+        }
+
+        function updateClock() {
+            const d = new Date();
+            const dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+            document.getElementById('f-dia-semana').innerText = dias[d.getDay()];
+            document.getElementById('f-data').innerText = d.toLocaleDateString('pt-BR');
+            document.getElementById('f-hora').innerText = d.toLocaleTimeString('pt-BR');
+            if(d.getSeconds() === 0) mostrarMinutosPagantes();
+        }
+
+        function logReal(msg) {
+            const box = document.getElementById('console-real');
+            const line = document.createElement('div');
+            line.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            box.prepend(line);
+            if(box.childNodes.length > 3) box.removeChild(box.lastChild);
+        }
+
+        document.getElementById('btn-main').onclick = function() {
+            if(!plataformaAtual) return alert("Selecione uma plataforma no menu!");
+            config.ligado = !config.ligado;
+            this.innerText = config.ligado ? "DISCONNECT" : "Conectar Engine Real";
+            this.style.background = config.ligado ? "#ff3333" : "#00ff88";
+            if(config.ligado) engineStart();
+        };
+
+        document.getElementById('btn-reload').onclick = () => document.getElementById('site-frame').contentWindow.location.reload();
+        document.getElementById('btn-minimize').onclick = () => { document.getElementById('panel-full').style.display='none'; document.getElementById('ponto-led').style.display='block'; };
+        document.getElementById('ponto-led').onclick = () => { document.getElementById('panel-full').style.display='block'; document.getElementById('ponto-led').style.display='none'; };
+
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
